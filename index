@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>เกมจับคู่เครื่องดนตรีไทย 16 ช่อง</title>
+
+<style>
+body {
+    font-family: Tahoma;
+    background-color: #f3e5f5;
+    text-align: center;
+}
+
+h1 {
+    color: #4a148c;
+}
+
+.game-board {
+    display: grid;
+    grid-template-columns: repeat(4, 120px);
+    gap: 12px;
+    justify-content: center;
+    margin-top: 30px;
+}
+
+.card {
+    width: 120px;
+    height: 120px;
+    background-color: #7b1fa2;
+    color: white;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border-radius: 12px;
+    user-select: none;
+}
+
+.card.open {
+    background-color: #ffeb3b;
+    color: black;
+    cursor: default;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎼 เกมเปิดแผ่นจับคู่เครื่องดนตรีไทย (16 ช่อง)</h1>
+<p>เหมาะสำหรับระดับมัธยมปลาย</p>
+
+<div class="game-board" id="gameBoard"></div>
+
+<script>
+const instruments = [
+    "ระนาด","ระนาด",
+    "ขลุ่ย","ขลุ่ย",
+    "ฆ้อง","ฆ้อง",
+    "ฉิ่ง","ฉิ่ง",
+    "จะเข้","จะเข้",
+    "ซออู้","ซออู้",
+    "ซอด้วง","ซอด้วง",
+    "กลองไทย","กลองไทย"
+];
+
+// สุ่มตำแหน่ง
+instruments.sort(() => Math.random() - 0.5);
+
+const board = document.getElementById("gameBoard");
+let firstCard = null;
+let secondCard = null;
+let lockBoard = false;
+let matchedPairs = 0;
+
+instruments.forEach(name => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.dataset.name = name;
+    card.innerText = "❓";
+
+    card.addEventListener("click", () => {
+        if (lockBoard || card.classList.contains("open")) return;
+
+        card.innerText = name;
+        card.classList.add("open");
+
+        if (!firstCard) {
+            firstCard = card;
+        } else {
+            secondCard = card;
+            checkMatch();
+        }
+    });
+
+    board.appendChild(card);
+});
+
+function checkMatch() {
+    if (firstCard.dataset.name === secondCard.dataset.name) {
+        matchedPairs++;
+        resetTurn();
+
+        if (matchedPairs === 8) {
+            setTimeout(() => {
+                alert("🎉 ยินดีด้วย! จับคู่ครบทุกเครื่องดนตรีแล้ว");
+            }, 300);
+        }
+    } else {
+        lockBoard = true;
+        setTimeout(() => {
+            firstCard.innerText = "❓";
+            secondCard.innerText = "❓";
+            firstCard.classList.remove("open");
+            secondCard.classList.remove("open");
+            resetTurn();
+        }, 900);
+    }
+}
+
+function resetTurn() {
+    firstCard = null;
+    secondCard = null;
+    lockBoard = false;
+}
+</script>
+
+</body>
+</html>
